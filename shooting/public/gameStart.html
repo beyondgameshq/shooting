@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Game Live Screen</title>
+    <style>
+      @font-face {
+        font-family: "CustomFont";
+        src: url("../static/font/font.ttf") format("truetype");
+        font-weight: normal;
+        font-style: normal;
+      }
+
+      body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+        background: linear-gradient(-45deg, #000000, #000000, #b23434);
+        background-size: 400% 400%;
+        animation: gradient 15s ease infinite;
+        color: white;
+        font-family: "CustomFont", Arial, sans-serif;
+        cursor: none;
+        overflow: hidden;
+        position: relative;
+      }
+
+      @keyframes gradient {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+
+      /* Score text in the center */
+      #hits {
+        font-size: 20vw;
+        color: white;
+        text-align: center;
+        display: none; /* hidden until score updates */
+        text-shadow: 0 0 10px #000;
+      }
+
+      /* Countdown in bottom-right corner */
+      /*#countdown {
+        position: absolute;
+        bottom: 5vh;
+        right: 5vw;
+        font-size: 10vw;
+        font-weight: bold;
+        text-shadow: 0 0 10px #000;
+      }
+*/
+    </style>
+  </head>
+  <body>
+    <div id="hits">Score: 0</div>
+
+
+    <script>
+      const { ipcRenderer } = require("electron");
+      const hitsElement = document.getElementById("hits");
+      const countdownElement = document.getElementById("countdown");
+
+      // Show live score updates
+      ipcRenderer.on("update-score", (event, score) => {
+        hitsElement.style.display = "block";
+        hitsElement.textContent = `Score: ${score}`;
+      });
+
+      // Show countdown updates
+      /*
+      ipcRenderer.on("update-countdown", (event, countdown) => {
+        countdownElement.textContent = `${countdown}s`;
+      });
+      */
+    </script>
+  </body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Serial Monitor</title>
+    <style>
+      body {
+        font-family: monospace;
+        background: #000;
+        color: #0f0;
+        margin: 0;
+        padding: 10px;
+        overflow-y: auto;
+      }
+      #logs {
+        white-space: pre-wrap;
+        line-height: 1.3;
+      }
+      #controls {
+        position: fixed;
+        top: 10px;
+        right: 10px;
+      }
+      button {
+        background: #111;
+        color: #0f0;
+        border: 1px solid #0f0;
+        padding: 6px 10px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="controls">
+      <button id="clearBtn">Clear</button>
+      <button id="refreshBtn">Reload History</button>
+    </div>
+    <div id="logs"></div>
+
+    <script>
+      const { ipcRenderer } = require("electron");
+      const logsDiv = document.getElementById("logs");
+      const clearBtn = document.getElementById("clearBtn");
+      const refreshBtn = document.getElementById("refreshBtn");
+
+      refreshBtn.addEventListener("click", () => {
+        ipcRenderer.send("request-log-history");
+      });
+
+      function appendLine(line) {
+        const wasAtBottom =
+          logsDiv.scrollHeight - logsDiv.scrollTop - logsDiv.clientHeight < 20;
+        logsDiv.textContent += line + "\n";
+        if (wasAtBottom) {
+          logsDiv.scrollTop = logsDiv.scrollHeight;
+        }
+      }
+
+      ipcRenderer.on("serial-log", (_, msg) => {
+        appendLine(msg);
+      });
+      ipcRenderer.on("log-history", (_, logs) => {
+        logsDiv.textContent = logs.join("\n") + "\n";
+        logsDiv.scrollTop = logsDiv.scrollHeight;
+      });
+
+      clearBtn.addEventListener("click", () => {
+        logsDiv.textContent = "";
+      });
+    </script>
+  </body>
+</html>

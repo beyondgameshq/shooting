@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Countdown</title>
+    <style>
+      /* Load the custom font */
+      @font-face {
+        font-family: "CustomFont";
+        src: url("../static/font/font.ttf") format("truetype");
+        font-weight: normal;
+        font-style: normal;
+      }
+
+      body {
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: linear-gradient(-45deg, #000000, #000000, #b23434);
+        background-size: 400% 400%;
+        animation: gradient 15s ease infinite;
+        height: 100vh;
+        color: white;
+        font-family: "CustomFont", Arial, sans-serif;
+        cursor: none;
+      }
+
+      @keyframes gradient {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+
+      #countdown {
+        font-size: 30vw; /* Responsive size based on screen width */
+        line-height: 1;
+        margin: 0;
+        text-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="countdown">5</div>
+
+    <script>
+      let countdown = 5;
+      const countdownElement = document.getElementById("countdown");
+
+      // Update countdown and notify main process to start the game
+      const countdownInterval = setInterval(() => {
+        countdown--;
+        countdownElement.textContent = countdown;
+
+        if (countdown <= 0) {
+          clearInterval(countdownInterval);
+          // Send message to main process to start the game
+          window.electronAPI.startGame();
+        }
+      }, 1000);
+    </script>
+  </body>
+</html>
